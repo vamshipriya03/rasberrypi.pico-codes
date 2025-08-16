@@ -1,0 +1,25 @@
+import machine
+import time
+import dht
+
+# Set up the sensor
+sensor = dht.DHT11(machine.Pin(15))  # Replace Pin(15) with the GPIO pin you used
+
+while True:
+    try:
+        # Trigger the sensor to read data
+        sensor.measure()
+        
+        # Get temperature and humidity
+        temperature = sensor.temperature()  # in Celsius
+        humidity = sensor.humidity()  # in percentage
+        
+        # Print the results
+        print('Temperature: {}C'.format(temperature))
+        print('Humidity: {}%'.format(humidity))
+        
+    except Exception as e:
+        print('Error reading sensor: ', e)
+    
+    # Wait for a second before the next reading
+    time.sleep(1)
