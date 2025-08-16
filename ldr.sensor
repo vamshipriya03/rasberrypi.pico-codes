@@ -1,0 +1,17 @@
+from machine import Pin
+import time
+
+ldr = Pin(16, Pin.IN)
+led = Pin(15, Pin.OUT)
+
+while True:
+    if ldr.value()==0:
+        led.value(0)
+        print("led is off")
+        
+    else:
+        led.value(1)
+        print("led on")
+    time.sleep(1)
+
+

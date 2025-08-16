@@ -1,0 +1,48 @@
+import network, socket
+from machine import Pin
+import time
+
+SSID = "abcd"
+PASSWORD = "123456789"
+
+led = Pin(15, Pin.OUT)
+
+# Connect to Wi-Fi
+wlan = network.WLAN(network.STA_IF)
+wlan.active(True)
+wlan.connect(SSID, PASSWORD)
+
+print("Connecting to Wi-Fi...")
+while not wlan.isconnected():
+    time.sleep(1)
+
+print("Connected!")
+print("IP:", wlan.ifconfig()[0])
+
+# HTML page
+html = """<!DOCTYPE html>
+<html>
+<body>
+<h1>Pico W LED Control</h1>
+<a href="/on">ON</a> | <a href="/off">OFF</a>
+</body>
+</html>"""
+
+# Setup socket
+s = socket.socket()
+s.bind(('0.0.0.0', 80))
+s.listen(1)
+
+while True:
+    cl, addr = s.accept()
+    request = cl.recv(1024)
+    request_str = request.decode()
+
+    if "/on" in request_str:
+        led.value(1)
+    elif "/off" in request_str:
+        led.value(0)
+
+    cl.send("HTTP/1.0 200 OK\r\nContent-type: text/html\r\n\r\n" + html)
+    cl.close()
+
